@@ -8,4 +8,12 @@ Voila comment grâce au modèle Décorateur, on pourrait organiser notre code :
 <img width="354" height="320" alt="image" src="https://github.com/user-attachments/assets/3ba3c495-8b15-4a10-933e-2996aa7f1e53" />
 </div>
 
-Dans cette exemple précis, le modèle Décorateur a comme avantages 
+Dans cette exemple précis, le modèle Décorateur a comme avantages : 
+
+* Avoir peut de class 
+* A une composition facile a mettre 
+* Possibilité d'evolutions du code sans problème (ajout de nouvelle fonction, ect....) 
+
+Par contre, il a égalements des points négatifs a utiliser ce modèle pour cette exemle, comme par exemple : 
+
+* La multiplicité des objets qu’il faut créer pour l’utiliser.

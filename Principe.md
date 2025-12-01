@@ -16,6 +16,59 @@ Le pattern repose sur quatre composants principaux :
 
 Cette structure forme une chaîne de décorateurs, où chaque niveau appelle le suivant, permettant une superposition modulaire de comportements.
 
+### Diagramme de Classes UML
+
+```
++-------------------+
+|   <<interface>>   |
+|    Composant      |
++-------------------+
+| + operation()     |
++-------------------+
+         ▲
+         |
+    +---------+---------+
+    |                   |
++-------------------+  +------------------------+
+|  ComposantConcret |  | DecorateurAbstrait     |
++-------------------+  +------------------------+
+| + operation()     |  | - composant: Composant |
++-------------------+  | + operation()          |
+                       +------------------------+
+                                 ▲
+                                 |
+                   +-------------+-------------+
+                   |                           |
+          +-------------------+       +-------------------+
+          | DecorateurConcretA|       | DecorateurConcretB|
+          +-------------------+       +-------------------+
+          | + operation()     |       | + operation()     |
+          | + comportementA() |       | + comportementB() |
+          +-------------------+       +-------------------+
+```
+
+## Diagramme de Séquence
+
+Le diagramme ci-dessous montre comment les appels se propagent à travers la chaîne de décorateurs :
+
+```
+Client          DecorateurA      DecorateurB      Composant
+  |                  |                |              |
+  |  operation()     |                |              |
+  |----------------->|                |              |
+  |                  |  operation()   |              |
+  |                  |--------------->|              |
+  |                  |                | operation()  |
+  |                  |                |------------->|
+  |                  |                |              |
+  |                  |                |<-------------|
+  |                  |                | result       |
+  |                  |<---------------|
+  |                  | + ajoutB       |
+  |<-----------------|
+  | + ajoutA         |
+```
+
 ## Exemple d'Implémentation
 
 Considérons un exemple simple en Java pour une interface `Boisson` avec une méthode `getDescription()` et `cout()`. Une implémentation de base comme `Cafe` retourne "Café" pour 2€. Un décorateur `Lait` ajoute " avec lait" et 0.5€ au coût en enveloppant l'objet original. Cela évite d'avoir des sous-classes comme `CafeAvecLait` ou `CafeAvecLaitEtSucre`, rendant le code plus scalable.
@@ -42,6 +95,67 @@ public class Lait extends DecorateurBoisson {
     public double cout() { return boisson.cout() + 0.5; }
 }
 ```
+
+## Le Pattern et le Linter
+
+Le pattern Décorateur est particulièrement utile dans le contexte des linters et outils d'analyse de code. Un linter peut être vu comme un composant de base qui analyse du code, et différents décorateurs peuvent ajouter des règles spécifiques :
+
+### Architecture d'un Linter avec Décorateurs
+
+```java
+public interface Linter {
+    List<Issue> analyser(Code code);
+}
+
+public class LinterDeBase implements Linter {
+    public List<Issue> analyser(Code code) {
+        // Analyse syntaxique de base
+        return new ArrayList<>();
+    }
+}
+
+public abstract class RegleLinter implements Linter {
+    protected Linter linter;
+    public RegleLinter(Linter linter) { this.linter = linter; }
+}
+
+public class RegleComplexiteCyclomatique extends RegleLinter {
+    public RegleComplexiteCyclomatique(Linter linter) { super(linter); }
+    
+    public List<Issue> analyser(Code code) {
+        List<Issue> issues = linter.analyser(code);
+        // Ajoute les vérifications de complexité
+        issues.addAll(verifierComplexite(code));
+        return issues;
+    }
+}
+
+public class RegleNommage extends RegleLinter {
+    public RegleNommage(Linter linter) { super(linter); }
+    
+    public List<Issue> analyser(Code code) {
+        List<Issue> issues = linter.analyser(code);
+        // Ajoute les vérifications de nommage
+        issues.addAll(verifierNommage(code));
+        return issues;
+    }
+}
+```
+
+### Utilisation
+
+```java
+// Configuration du linter avec plusieurs règles
+Linter linter = new LinterDeBase();
+linter = new RegleComplexiteCyclomatique(linter);
+linter = new RegleNommage(linter);
+linter = new RegleSecurite(linter);
+
+// Analyse du code avec toutes les règles activées
+List<Issue> problemes = linter.analyser(monCode);
+```
+
+Cette approche permet d'activer/désactiver dynamiquement des règles sans modifier le code du linter de base, et de composer facilement différentes configurations d'analyse.
 
 ## Avantages et Inconvénients
 

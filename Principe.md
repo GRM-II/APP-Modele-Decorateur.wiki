@@ -1,79 +1,15 @@
-# Principe du Décorateur
+# Principe
 
-## C'est quoi ?
+## Qu’est-ce que c’est ?
+Le Décorateur est un patron de conception structurel qui permet d’enrichir dynamiquement un objet avec de nouvelles fonctionnalités sans modifier son code source ni celui de ses classes parentes.
+Au lieu d’étendre une classe existante par héritage, ce modèle repose sur une approche de composition : on entoure l’objet initial d’un ou plusieurs « décorateurs » qui implémentent la même interface et interceptent les appels pour y ajouter du comportement supplémentaire.
 
-Le Décorateur est un design pattern qui permet d'ajouter des fonctionnalités à un objet **dynamiquement**, sans toucher à son code original.
+Cette approche permet donc de personnaliser le fonctionnement d’un objet de manière flexible, en empilant plusieurs couches de décorateurs qui coopèrent entre elles.
 
-Plutôt que de créer 50 sous-classes différentes, tu "emballes" ton objet dans des décorateurs qui ajoutent ce dont tu as besoin.
+## Pourquoi l’utiliser ?
+1. Flexibilité : Les comportements peuvent être ajoutés, retirés ou combinés à la volée, sans impacter la structure du code existant.
+2. Respect du principe Ouvert / Fermé : Le code du composant reste fermé à la modification mais ouvert à l’extension, ce qui améliore la maintenabilité.
+3. Réduction de la complexité hiérarchique : En remplaçant une prolifération de sous-classes spécialisées, le Décorateur limite la taille et la rigidité de l’arborescence de classes.
 
-## Comment ça marche ?
-
-### Structure de base
-
-1. **Une interface commune** - Définit les méthodes partagées
-2. **Un objet de base** - L'implémentation initiale  
-3. **Des décorateurs** - Ajoutent des features en enveloppant l'objet
-
-### Exemple concret : Un café
-
-```java
-// Interface commune
-interface Boisson {
-    String getDescription();
-    double prix();
-}
-
-// Objet de base
-class Cafe implements Boisson {
-    public String getDescription() { return "Café"; }
-    public double prix() { return 2.0; }
-}
-
-// Décorateur abstrait
-abstract class IngredientDecorator implements Boisson {
-    protected Boisson boisson;
-    public IngredientDecorator(Boisson boisson) {
-        this.boisson = boisson;
-    }
-}
-
-// Décorateurs concrets
-class Lait extends IngredientDecorator {
-    public Lait(Boisson b) { super(b); }
-    public String getDescription() { return boisson.getDescription() + " + Lait"; }
-    public double prix() { return boisson.prix() + 0.5; }
-}
-
-class Sucre extends IngredientDecorator {
-    public Sucre(Boisson b) { super(b); }
-    public String getDescription() { return boisson.getDescription() + " + Sucre"; }
-    public double prix() { return boisson.prix() + 0.2; }
-}
-```
-
-### Utilisation
-
-```java
-// Création à la volée
-Boisson maConso = new Cafe();
-maConso = new Lait(maConso);
-maConso = new Sucre(maConso);
-
-System.out.println(maConso.getDescription()); // "Café + Lait + Sucre"
-System.out.println(maConso.prix());            // 2.7€
-```
-
-## Pourquoi l'utiliser ?
-
-✅ **Flexible** - Tu composes les features à la demande  
-✅ **Open/Closed** - Tu étends sans modifier le code existant  
-✅ **Pas d'explosion de classes** - Évite `CafeLaitSucre`, `CafeLaitChocolat`, etc.
-
-⚠️ **Attention** - Une longue chaîne de décorateurs peut être difficile à débugger
-
-## En vrai, ça sert à quoi ?
-
-- **Streams Java** : `new BufferedReader(new FileReader("file.txt"))`
-- **Linters** : Ajouter des règles d'analyse dynamiquement
-- **GUI** : Ajouter des bordures/scrollbars à des composants
-- **Middleware web** : Ajouter authentification, logs, cache, etc.
+## En résumé
+Le Décorateur introduit une manière élégante de faire évoluer un objet sans le réécrire. Il favorise la modularité, la réutilisation et la combinaison fluide de comportements, tout en conservant une structure orientée objet claire et cohérente.

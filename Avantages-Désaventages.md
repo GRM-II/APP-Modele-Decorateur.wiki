@@ -1,1 +1,5 @@
-oui
+|  Avantages  |  Désavantages  |
+| :--- | :--- |
+| **Flexibilité dynamique** : Ajout de comportements très flexible, même à l'exécution. | **Multiplication des classes** : Nécessite une nouvelle classe de décorateur pour chaque nouvelle fonctionnalité, ce qui augmente le nombre de classes dans le projet. |
+| **Évite l'explosion de sous-classes** : Remplace la création de sous-classes pour chaque combinaison de fonctionnalités par l'empilement de décorateurs. | **Complexité de configuration** : La construction d'objets avec de nombreux décorateurs peut être longue, verbeuse et rendre le code initial moins clair. |
+| **Respect de l'Open/Closed Principle** : Permet d'étendre la fonctionnalité sans modifier le code de base (création de nouvelles classes de décorateur). | **Problèmes d'identité de l'objet** : Le décorateur est un *enveloppeur* qui n'est pas le même objet en mémoire que l'objet qu'il décore. Les vérifications d'identité (`==`) sur l'objet décoré peuvent échouer. |
